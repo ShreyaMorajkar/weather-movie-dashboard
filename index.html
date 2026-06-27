@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Premium Weather Forecast and Movie Search dashboard built with Vanilla HTML, CSS, and JS modules.">
+  <title>Dashboard Hub - Weather & Movies</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+
+  <!-- Dashboard Container -->
+  <div class="dashboard-shell">
+    
+    <!-- Sidebar / Top Header Navigation -->
+    <header class="app-header glass-card">
+      <div class="header-logo">
+        <div class="logo-icon-wrapper" id="logo-icon"></div>
+        <h1>Dashboard<span>Hub</span></h1>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="header-nav">
+        <button id="tab-weather" class="nav-item active" type="button" aria-label="Weather Dashboard">
+          <span class="nav-icon" id="nav-weather-icon"></span>
+          Weather
+        </button>
+        <button id="tab-movies" class="nav-item" type="button" aria-label="Movie Search Hub">
+          <span class="nav-icon" id="nav-movies-icon"></span>
+          Movie Search
+        </button>
+        <button id="tab-settings" class="nav-item" type="button" aria-label="Application Settings">
+          <span class="nav-icon" id="nav-settings-icon"></span>
+          Settings
+        </button>
+      </nav>
+
+      <!-- Connection Status Badge -->
+      <div class="header-status">
+        <div id="api-status-badge" class="status-badge demo-mode">
+          <span class="status-dot demo"></span>Demo Mode
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Panels Section -->
+    <main class="app-main">
+
+      <!-- ================= WEATHER PANEL ================= -->
+      <section id="weather-panel" class="dashboard-panel active">
+        <div class="panel-layout weather-grid">
+          
+          <!-- Control Panel (Search & History) -->
+          <div class="weather-control-col">
+            <div class="glass-card panel-card search-card">
+              <h2>Search Location</h2>
+              <p class="section-lead">Find current weather and conditions for any city globally.</p>
+              
+              <form id="weather-search-form" class="search-form">
+                <div class="search-input-wrapper">
+                  <span class="search-icon" id="weather-search-icon"></span>
+                  <input type="text" id="weather-search-input" placeholder="Enter city name (e.g. Paris)..." required autocomplete="off">
+                </div>
+                <button type="submit" class="primary-btn">Search</button>
+              </form>
+
+              <!-- Recent Search History -->
+              <div class="weather-history-section">
+                <h3>Recent Searches</h3>
+                <div id="weather-history-list" class="history-list">
+                  <!-- Injected via weather.js -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Presentation Card -->
+          <div class="weather-results-col">
+            <!-- Loading Indicator -->
+            <div id="weather-loader" class="panel-loader hidden">
+              <div class="spinner"></div>
+              <p>Gathering atmospheric data...</p>
+            </div>
+
+            <!-- Error Notification Banner -->
+            <div id="weather-error-container" class="error-container hidden"></div>
+
+            <!-- Full Weather Card -->
+            <div id="weather-card-container" class="weather-main-card hidden">
+              <!-- Primary Summary -->
+              <div class="weather-primary glass-card">
+                <div class="weather-location-box">
+                  <h3 id="w-location" class="location-name">-</h3>
+                  <span id="w-region" class="location-region">-</span>
+                </div>
+                
+                <div class="weather-temperature-box">
+                  <div id="w-icon" class="main-weather-icon">
+                    <!-- Injected SVG -->
+                  </div>
+                  <h2 id="w-temp" class="current-temp">-<span class="unit">°C</span></h2>
+                  <p id="w-desc" class="weather-condition">-</p>
+                </div>
+              </div>
+
+              <!-- Secondary Details Grid -->
+              <div class="weather-secondary-grid">
+                
+                <!-- Feels Like -->
+                <div class="metric-card glass-card">
+                  <div class="metric-header">
+                    <span class="metric-title">Feels Like</span>
+                  </div>
+                  <div class="metric-body">
+                    <h4 id="w-feels-like" class="metric-value">-</h4>
+                  </div>
+                </div>
+
+                <!-- Humidity -->
+                <div class="metric-card glass-card">
+                  <div class="metric-header">
+                    <span class="metric-title">Humidity</span>
+                  </div>
+                  <div class="metric-body">
+                    <h4 id="w-humidity" class="metric-value">-</h4>
+                  </div>
+                </div>
+
+                <!-- Wind Speed -->
+                <div class="metric-card glass-card">
+                  <div class="metric-header">
+                    <span class="metric-title">Wind Speed</span>
+                  </div>
+                  <div class="metric-body">
+                    <h4 id="w-wind-speed" class="metric-value">-</h4>
+                  </div>
+                </div>
+
+                <!-- Pressure -->
+                <div class="metric-card glass-card">
+                  <div class="metric-header">
+                    <span class="metric-title">Pressure</span>
+                  </div>
+                  <div class="metric-body">
+                    <h4 id="w-pressure" class="metric-value">-</h4>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= MOVIES PANEL ================= -->
+      <section id="movies-panel" class="dashboard-panel">
+        
+        <!-- Offline Warning Banner -->
+        <div id="movie-demo-banner" class="warning-banner glass-card hidden">
+          <div class="banner-content">
+            <span class="banner-icon">💡</span>
+            <p><strong>Demo Mode Active:</strong> Searching movie metadata offline. Enter a free OMDb API Key in Settings to enable live global web searches!</p>
+          </div>
+          <button id="demo-enter-key-btn" class="banner-action-btn">Enter Key</button>
+        </div>
+
+        <div class="panel-layout flex-col">
+          
+          <!-- Movie Search Form -->
+          <div class="glass-card panel-card search-card flex-row-layout">
+            <div class="search-info-col">
+              <h2>Movie Search</h2>
+              <p class="section-lead">Explore ratings, box office, release dates, and cast lists.</p>
+            </div>
+            
+            <form id="movies-search-form" class="search-form flex-grow">
+              <div class="search-input-wrapper">
+                <span class="search-icon" id="movies-search-icon"></span>
+                <input type="text" id="movies-search-input" placeholder="Search movies (e.g. Inception)..." required autocomplete="off">
+              </div>
+              <button type="submit" class="primary-btn">Search Hub</button>
+            </form>
+          </div>
+
+          <!-- Movie Search Results -->
+          <div class="movie-results-wrapper">
+            <h2 id="movies-results-title" class="results-heading">Popular Movies</h2>
+
+            <!-- Loading Indicator -->
+            <div id="movies-loader" class="panel-loader hidden">
+              <div class="spinner"></div>
+              <p>Searching the movie database...</p>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="movies-error-container" class="error-container hidden"></div>
+
+            <!-- Grid of Movie Cards -->
+            <div id="movies-grid" class="movies-grid-container">
+              <!-- Injected via movies.js -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS PANEL ================= -->
+      <section id="settings-panel" class="dashboard-panel">
+        <div class="panel-layout settings-grid">
+          
+          <!-- API Keys Card -->
+          <div class="settings-card glass-card">
+            <h2>API Integrations</h2>
+            <p class="section-lead">Configure API keys for external data feeds. Keys are securely stored in your local browser storage.</p>
+            
+            <form id="settings-api-form" class="settings-form">
+              <div class="form-group">
+                <label for="api-mode-select">Database Mode</label>
+                <div class="input-desc">Choose between using the live public movie database (default key or custom key) or running in offline mode.</div>
+                <select id="api-mode-select" class="settings-select">
+                  <option value="default">Live OMDb Database (Default Key: fc1fef96)</option>
+                  <option value="custom">Live OMDb Database (Your Custom Key)</option>
+                  <option value="offline">Offline Mock Database (12 Popular Movies)</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="custom-key-group" style="display: none;">
+                <label for="api-key-input">Custom OMDb API Key</label>
+                <div class="input-desc">Paste your custom OMDb API Key here.</div>
+                <input type="password" id="api-key-input" placeholder="Paste your custom OMDb API Key..." autocomplete="off">
+              </div>
+
+              <div id="save-status-msg" class="status-msg hidden"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn">
+                  <span class="btn-icon" id="settings-btn-icon"></span>
+                  Save Configuration
+                </button>
+                <button type="button" id="clear-key-btn" class="glass-btn danger">Clear Key</button>
+              </div>
+            </form>
+
+            <div class="settings-helper-box">
+              <h3>Need an API key?</h3>
+              <p>You can get a free, personal OMDb API key in under 2 minutes (up to 1,000 requests per day):</p>
+              <ol>
+                <li>Visit <a href="http://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener noreferrer">OMDb Key Registration</a>.</li>
+                <li>Choose the <strong>FREE</strong> option, enter your email, name, and usage details.</li>
+                <li>Activate the key via the link sent to your inbox, then paste it above!</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Documentation and Credits Card -->
+          <div class="settings-card glass-card">
+            <h2>About & Technologies</h2>
+            <p class="section-lead">Project information and technological specifications.</p>
+            
+            <div class="about-specs">
+              <div class="spec-row">
+                <span class="spec-label">Course Module</span>
+                <span class="spec-val">Minor Project - Web Development</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">Weather Provider</span>
+                <span class="spec-val">Open-Meteo Geocoding & Weather API (Keyless)</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">Movie Provider</span>
+                <span class="spec-val">OMDb REST API (JSON) + Offline Caching</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">JavaScript Version</span>
+                <span class="spec-val">ES6+ (ES Modules, Async/Await, Promises)</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">Styling Paradigm</span>
+                <span class="spec-val">Vanilla CSS3 Custom Properties (CSS variables)</span>
+              </div>
+            </div>
+
+            <div class="developer-info">
+              <h3>Developer Guidelines Followed</h3>
+              <ul>
+                <li><strong>Interactive DOM Manipulation:</strong> Dynamic template interpolation.</li>
+                <li><strong>Responsive Grid Layouts:</strong> Flexbox/CSS Grid columns adapting to any screen width.</li>
+                <li><strong>Robust Asynchronous Logic:</strong> Handling timeouts, disconnections, and empty queries.</li>
+                <li><strong>Premium Glassmorphic Aesthetics:</strong> Semi-transparent borders, blur overlays, and subtle transitions.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ================= MOVIE DETAIL MODAL ================= -->
+  <div id="movie-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card scale-in">
+      <button id="modal-close-btn" class="modal-close-btn" aria-label="Close Details">
+        <span id="modal-close-icon"></span>
+      </button>
+      <div id="modal-detail-body">
+        <!-- Injected via movies.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
